@@ -1,0 +1,91 @@
+import requests
+import pandas as pd
+from datetime import datetime, timedelta
+
+# Step 1: Generate Bearer Token
+def get_access_token():
+    url = "https://login.microsoftonline.com/2abe1d88-c621-4034-be6a-59e929786544/oauth2/token"
+
+    payload = {
+        'grant_type': 'client_credentials',
+        'client_id': 'c73125a6-fd33-4418-b07c-a4467ebe4ec2',
+        'client_secret': 'wRz8Q~bbEDYZjCaUCFkzX7Q007DVXocHjb3L6ab4',
+        'resource': 'https://d365fo-qa.sandbox.operations.dynamics.com'
+    }
+
+    response = requests.post(url, data=payload)
+    response.raise_for_status()
+    token_data = response.json()
+    return token_data.get("access_token")
+
+
+# Step 2: Call D365 API for Transfer Orders with UTC date filter
+def call_d365_transfer_orders(token, start_date_utc, end_date_utc):
+    url = (
+        "https://d365fo-qa.sandbox.operations.dynamics.com/data/TransferOrderHeaders?"
+        "$select=TransferOrderNumber,ShippingWarehouseId,ReceivingWarehouseId,"
+        "TransferOrderStatus,RequestedShippingDate&"
+        f"$filter=TransferOrderStatus eq Microsoft.Dynamics.DataEntities.InventTransferStatus'Created' "
+        f"and RequestedShippingDate ge {start_date_utc} and RequestedShippingDate le {end_date_utc}"
+    )
+
+    headers = {
+        'Authorization': f'Bearer {token}',
+        'Accept': 'application/json'
+    }
+
+    response = requests.get(url, headers=headers)
+    response.raise_for_status()
+    return response.json()
+
+
+if __name__ == "__main__":
+    try:
+        # --- Last 12 hours relative to script run time ---
+        now_utc = datetime.utcnow()
+        twelve_hours_ago_utc = now_utc - timedelta(hours=12)
+
+        start_date_utc = twelve_hours_ago_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+        end_date_utc = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        print(f"📅 Filtering RequestedShippingDate from {start_date_utc} to {end_date_utc} (last 12 hours)")
+
+        # Get token
+        access_token = get_access_token()
+        print("✅ Access token generated successfully.")
+
+        # Call API
+        data = call_d365_transfer_orders(access_token, start_date_utc, end_date_utc)
+
+        # Extract records
+        records = data.get("value", [])
+
+        if records:
+            # Fields we want
+            fields = [
+                "TransferOrderNumber",
+                "ShippingWarehouseId",
+                "ReceivingWarehouseId",
+                "TransferOrderStatus",
+                "RequestedShippingDate"
+            ]
+
+            # Filter records
+            filtered_records = [{k: r.get(k) for k in fields} for r in records]
+
+            # Convert to DataFrame
+            df = pd.DataFrame(filtered_records)
+
+            # Excel filename with UTC timestamp
+            run_time_utc = now_utc.strftime("%Y-%m-%d_%H-%M-%S")
+            excel_filename = f"TransferOrders_Last12Hours_{run_time_utc}.xlsx"
+
+            # Save Excel
+            df.to_excel(excel_filename, index=False)
+            print(f"✅ Transfer Orders exported to Excel: {excel_filename}")
+
+        else:
+            print("⚠️ No transfer orders found with status 'Created' in the last 12 hours.")
+
+    except requests.exceptions.RequestException as e:
+        print("❌ API Request failed:", e)
