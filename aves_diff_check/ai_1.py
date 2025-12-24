@@ -24,7 +24,7 @@ SALES_PARAMS = {
 
 TENANT_ID = "2abe1d88-c621-4034-be6a-59e929786544"
 CLIENT_ID = "c73125a6-fd33-4418-b07c-a4467ebe4ec2"
-CLIENT_SECRET = "wRz8Q~bbEDYZjCaUCFkzX7Q007DVXocHjb3L6ab4"  # keep safe
+client_secret = "UPDATE_WITH_YOUR_SECRET"  # keep safe
 RESOURCE = "https://nanda-prod.operations.dynamics.com"
 TOKEN_URL = f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/token"
 
