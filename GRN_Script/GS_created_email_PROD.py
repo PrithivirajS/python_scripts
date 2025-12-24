@@ -22,7 +22,7 @@ def get_access_token():
     payload = {
         'grant_type': 'client_credentials',
         'client_id': 'c73125a6-fd33-4418-b07c-a4467ebe4ec2',
-        'client_secret': 'wRz8Q~bbEDYZjCaUCFkzX7Q007DVXocHjb3L6ab4',
+        'client_secret': '',
         'resource': 'https://nanda-prod.operations.dynamics.com'
     }
     response = requests.post(url, data=payload)

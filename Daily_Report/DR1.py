@@ -10,7 +10,7 @@ import shutil
 # =========================
 TENANT_ID = "2abe1d88-c621-4034-be6a-59e929786544"  # your real tenant ID
 CLIENT_ID = "c73125a6-fd33-4418-b07c-a4467ebe4ec2"  # app registration (client) ID
-CLIENT_SECRET = "wRz8Q~bbEDYZjCaUCFkzX7Q007DVXocHjb3L6ab4"  # your client secret
+CLIENT_SECRET = ""  # your client secret
 RESOURCE = "https://nanda-prod.operations.dynamics.com"
 BASE_URL = "https://nanda-prod.operations.dynamics.com/"
 
